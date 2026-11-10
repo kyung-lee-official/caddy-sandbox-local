@@ -56,16 +56,6 @@ elysia.sandbox.local {
 	}
 }
 
-nest.sandbox.local {
-	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
-
-	reverse_proxy localhost:3001
-
-	log {
-		output file ./caddy.log
-	}
-}
-
 axum.sandbox.local {
 	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
 
@@ -95,4 +85,3 @@ medusa.sandbox.local:5174 {
 		output file ./caddy.log
 	}
 }
-
