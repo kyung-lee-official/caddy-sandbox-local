@@ -1,7 +1,7 @@
 # Reminder: X.509 wildcards only go one level deep, so this won't match a.b.sandbox.local ℹ️
 
-xomorf.local {
-	tls "C:/Data/certificates/xomorf.local+1.pem" "C:/Data/certificates/xomorf.local+1-key.pem"
+local.xomorf.com {
+	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
 	# Canonical omni API prefix.
 	handle /api/omni/v1* {
@@ -17,8 +17,8 @@ xomorf.local {
 	}
 }
 
-auth.xomorf.local {
-	tls "C:/Data/certificates/xomorf.local+1.pem" "C:/Data/certificates/xomorf.local+1-key.pem"
+auth.local.xomorf.com {
+	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
 	reverse_proxy localhost:3000
 
@@ -27,10 +27,30 @@ auth.xomorf.local {
 	}
 }
 
-hub.xomorf.local {
-	tls "C:/Data/certificates/xomorf.local+1.pem" "C:/Data/certificates/xomorf.local+1-key.pem"
+hub.local.xomorf.com {
+	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
 	reverse_proxy localhost:3002
+
+	log {
+		output file ./caddy.log
+	}
+}
+
+next.local.xomorf.com {
+	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
+
+	reverse_proxy localhost:3100
+
+	log {
+		output file ./caddy.log
+	}
+}
+
+omni.local.xomorf.com {
+	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
+
+	reverse_proxy localhost:3001
 
 	log {
 		output file ./caddy.log
@@ -51,26 +71,6 @@ vite.sandbox.local {
 	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
 
 	reverse_proxy localhost:5173
-
-	log {
-		output file ./caddy.log
-	}
-}
-
-next.sandbox.local {
-	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
-
-	reverse_proxy localhost:3100
-
-	log {
-		output file ./caddy.log
-	}
-}
-
-elysia.sandbox.local {
-	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
-
-	reverse_proxy localhost:3001
 
 	log {
 		output file ./caddy.log
