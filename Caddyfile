@@ -15,7 +15,7 @@ local.xomorf.com {
 omni.local.xomorf.com {
 	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
-	reverse_proxy localhost:3001
+	reverse_proxy localhost:3002
 
 	log {
 		output file ./caddy.log
@@ -25,7 +25,15 @@ omni.local.xomorf.com {
 account.local.xomorf.com {
 	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
-	reverse_proxy localhost:3000
+	# Auth now lives in account-api. Other /api routes stay on account-web
+	# until the backend move is complete.
+	handle /api/auth/* {
+		reverse_proxy localhost:3000
+	}
+
+	handle {
+		reverse_proxy localhost:3001
+	}
 
 	log {
 		output file ./caddy.log
@@ -35,7 +43,7 @@ account.local.xomorf.com {
 hub.local.xomorf.com {
 	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
-	reverse_proxy localhost:3002
+	reverse_proxy localhost:3003
 
 	log {
 		output file ./caddy.log
@@ -65,6 +73,7 @@ vite.sandbox.local {
 axum.sandbox.local {
 	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
 
+	# NOTE: omni now also uses 3002. Move this sandbox if both run together.
 	reverse_proxy localhost:3002
 
 	log {
