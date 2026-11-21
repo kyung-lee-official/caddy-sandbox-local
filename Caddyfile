@@ -15,7 +15,14 @@ local.xomorf.com {
 omni.local.xomorf.com {
 	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
-	reverse_proxy localhost:3002
+	# account-api calls the deletion webhook directly on :3002, not through Caddy.
+	handle /api/internal/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy localhost:3002
+	}
 
 	log {
 		output file ./caddy.log
@@ -25,9 +32,7 @@ omni.local.xomorf.com {
 account.local.xomorf.com {
 	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
-	# Auth now lives in account-api. Other /api routes stay on account-web
-	# until the backend move is complete.
-	handle /api/auth/* {
+	handle /api/* {
 		reverse_proxy localhost:3000
 	}
 
@@ -95,6 +100,44 @@ medusa.sandbox.local:5174 {
 	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
 
 	reverse_proxy localhost:5173
+
+	log {
+		output file ./caddy.log
+	}
+}
+
+# omni-cbd local development (*.local.chuangbide.com)
+iam.local.chuangbide.com {
+	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
+
+	# account-web on 3001; account-api owns /api/*.
+	handle /api/* {
+		reverse_proxy localhost:3000
+	}
+
+	handle {
+		reverse_proxy localhost:3001
+	}
+
+	log {
+		output file ./caddy.log
+	}
+}
+
+omni.local.chuangbide.com {
+	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
+
+	reverse_proxy localhost:3002
+
+	log {
+		output file ./caddy.log
+	}
+}
+
+hub.local.chuangbide.com {
+	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
+
+	reverse_proxy localhost:3003
 
 	log {
 		output file ./caddy.log
