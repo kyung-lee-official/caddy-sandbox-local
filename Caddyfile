@@ -45,6 +45,22 @@ account.local.xomorf.com {
 	}
 }
 
+i.local.xomorf.com {
+	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
+
+	handle /api/* {
+		reverse_proxy localhost:3000
+	}
+
+	handle {
+		reverse_proxy localhost:3001
+	}
+
+	log {
+		output file ./caddy.log
+	}
+}
+
 hub.local.xomorf.com {
 	tls "C:/Data/certificates/local.xomorf.com+1.pem" "C:/Data/certificates/local.xomorf.com+1-key.pem"
 
