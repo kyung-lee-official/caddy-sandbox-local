@@ -159,3 +159,13 @@ hub.local.chuangbide.com {
 		output file ./caddy.log
 	}
 }
+
+docs.local.chitubox.com {
+	tls "C:/Data/certificates/_wildcard.local.chitubox.com.pem" "C:/Data/certificates/_wildcard.local.chitubox.com-key.pem"
+
+	reverse_proxy localhost:3101
+
+	log {
+		output file ./caddy.log
+	}
+}
