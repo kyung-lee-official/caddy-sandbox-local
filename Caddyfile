@@ -171,46 +171,51 @@ docs.local.chitubox.com {
 }
 
 # neuxus local development (ports 3008-3011).
-# The mkcert wildcard cert `*.local.chuangbide.com` covers all four
-# single-level names below.
+# The mkcert wildcard cert `*.local.chuangbide.com` covers the names below.
 neuxus.local.chuangbide.com {
 	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
 
+	handle /api {
+		respond 404
+	}
+
+	# core-api is mounted under /api; handle_path strips the prefix before
+	# forwarding, so `/api/knowledge-bases` reaches core-api as `/knowledge-bases`.
+	handle_path /api/* {
+		reverse_proxy localhost:3008 {
+			flush_interval -1
+		}
+	}
+
 	# Core SPA (Vite dev server).
-	reverse_proxy localhost:3009
+	handle {
+		reverse_proxy localhost:3009
+	}
 
 	log {
 		output file ./caddy.log
 	}
 }
 
-neuxus-chat.local.chuangbide.com {
-	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
+neuxus-chat.chuangbide.com {
+	tls "C:/Data/certificates/neuxus-chat.chuangbide.com.pem" "C:/Data/certificates/neuxus-chat.chuangbide.com-key.pem"
+
+	handle /api {
+		respond 404
+	}
+
+	# chat-api is mounted under /api; handle_path strips the prefix before
+	# forwarding, so `/api/query` reaches chat-api as `/query`.
+	handle_path /api/* {
+		reverse_proxy localhost:3010 {
+			flush_interval -1
+		}
+	}
 
 	# Chat SPA (Vite dev server).
-	reverse_proxy localhost:3011
-
-	log {
-		output file ./caddy.log
+	handle {
+		reverse_proxy localhost:3011
 	}
-}
-
-neuxus-api.local.chuangbide.com {
-	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
-
-	# Stateless core API.
-	reverse_proxy localhost:3008
-
-	log {
-		output file ./caddy.log
-	}
-}
-
-neuxus-chat-api.local.chuangbide.com {
-	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
-
-	# Stateful chat API.
-	reverse_proxy localhost:3010
 
 	log {
 		output file ./caddy.log
