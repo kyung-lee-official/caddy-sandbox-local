@@ -175,13 +175,16 @@ docs.local.chitubox.com {
 neuxus.local.chuangbide.com {
 	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
 
+	handle /api/internal/* {
+		respond 404
+	}
+
 	handle /api {
 		respond 404
 	}
 
-	# core-api is mounted under /api; handle_path strips the prefix before
-	# forwarding, so `/api/knowledge-bases` reaches core-api as `/knowledge-bases`.
-	handle_path /api/* {
+	# core-api owns /api; forward the path unchanged.
+	handle /api/* {
 		reverse_proxy localhost:3008 {
 			flush_interval -1
 		}
@@ -197,16 +200,15 @@ neuxus.local.chuangbide.com {
 	}
 }
 
-neuxus-chat.chuangbide.com {
-	tls "C:/Data/certificates/neuxus-chat.chuangbide.com.pem" "C:/Data/certificates/neuxus-chat.chuangbide.com-key.pem"
+neuxus-chat.local.chuangbide.com {
+	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
 
 	handle /api {
 		respond 404
 	}
 
-	# chat-api is mounted under /api; handle_path strips the prefix before
-	# forwarding, so `/api/query` reaches chat-api as `/query`.
-	handle_path /api/* {
+	# chat-api owns /api; forward the path unchanged.
+	handle /api/* {
 		reverse_proxy localhost:3010 {
 			flush_interval -1
 		}
