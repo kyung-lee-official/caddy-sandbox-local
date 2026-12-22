@@ -141,14 +141,14 @@ hub.local.chuangbide.com {
 docs.local.chitubox.com {
 	tls "C:/Data/certificates/_wildcard.local.chitubox.com.pem" "C:/Data/certificates/_wildcard.local.chitubox.com-key.pem"
 
-	reverse_proxy localhost:3101
+	reverse_proxy localhost:3100
 
 	log {
 		output file ./caddy.log
 	}
 }
 
-# neuxus local development (ports 3008-3011).
+# neuxus local development (core-api 3103, core-web 3104, chat-api 3010, chat-web 3011).
 # The mkcert wildcard cert `*.local.chuangbide.com` covers the names below.
 neuxus.local.chuangbide.com {
 	tls "C:/Data/certificates/_wildcard.local.chuangbide.com.pem" "C:/Data/certificates/_wildcard.local.chuangbide.com-key.pem"
@@ -163,14 +163,14 @@ neuxus.local.chuangbide.com {
 
 	# core-api owns /api; forward the path unchanged.
 	handle /api/* {
-		reverse_proxy localhost:3008 {
+		reverse_proxy localhost:3103 {
 			flush_interval -1
 		}
 	}
 
-	# Core SPA (Vite dev server).
+	# Core SPA (Bun dev server).
 	handle {
-		reverse_proxy localhost:3009
+		reverse_proxy localhost:3104
 	}
 
 	log {
