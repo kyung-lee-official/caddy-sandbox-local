@@ -49,6 +49,55 @@ iam.local.xomorf.com {
 	}
 }
 
+local.pudeli.com {
+	tls "C:/Data/certificates/local.pudeli.com+1.pem" "C:/Data/certificates/local.pudeli.com+1-key.pem"
+
+	handle {
+		reverse_proxy localhost:3100
+	}
+
+	log {
+		output file ./caddy.log
+	}
+}
+
+omni.local.pudeli.com {
+	tls "C:/Data/certificates/local.pudeli.com+1.pem" "C:/Data/certificates/local.pudeli.com+1-key.pem"
+
+	# iam-api calls the deletion webhook directly on :3002, not through Caddy.
+	handle /api/internal/* {
+		respond 404
+	}
+
+	handle /api/* {
+		reverse_proxy localhost:3002
+	}
+
+	handle {
+		reverse_proxy localhost:3003
+	}
+
+	log {
+		output file ./caddy.log
+	}
+}
+
+iam.local.pudeli.com {
+	tls "C:/Data/certificates/local.pudeli.com+1.pem" "C:/Data/certificates/local.pudeli.com+1-key.pem"
+
+	handle /api/* {
+		reverse_proxy localhost:3000
+	}
+
+	handle {
+		reverse_proxy localhost:3001
+	}
+
+	log {
+		output file ./caddy.log
+	}
+}
+
 bun.sandbox.local {
 	tls "C:/Data/certificates/_wildcard.sandbox.local.pem" "C:/Data/certificates/_wildcard.sandbox.local-key.pem"
 
